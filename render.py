@@ -55,7 +55,7 @@ class render:
         _validar_iluminador(ilum)
 
 
-    def __init__(self, imag, cam, ilum , trabajadores=1):
+    def __init__(self, imag, cam, ilum , trabajadores=1, muestras=1):
         if isinstance(trabajadores, bool):
             raise TypeError("Los trabajadores deben ser de tipo numerico")
 
@@ -65,11 +65,13 @@ class render:
         if trabajadores < 1:
             raise ValueError("La cantidad de trabajadores debe ser valida")
 
+        _validar_muestras(muestras)
         self.validar_parametros(imag, cam, ilum)
         self.imagen = imag
         self.camara = cam
         self.iluminador = ilum
         self.trabajadores = trabajadores
+        self.muestras = muestras
 
     def render(self):
         self.validar_parametros(self.imagen, self.camara, self.iluminador)
@@ -78,7 +80,7 @@ class render:
         filas = [] #guardar el recorrido de los pixeles por fila
         if self.trabajadores == 1: #recorrido secuencial
             for y in range(self.imagen.altura): #range ya va de 0 a n-1
-                filas.append(renderizar_fila(y, self.imagen.ancho, self.camara, self.iluminador)) 
+                filas.append(renderizar_fila(y, self.imagen.ancho, self.camara, self.iluminador, self.muestras)) 
                 #añadir al final la lista las filas renderizadas, en el indice y, hasta las columnas de la imagen
                 #y necesitamos la camara porque sabe las posiciones de los pixeles
         else:
@@ -89,6 +91,7 @@ class render:
                 ancho= self.imagen.ancho,
                 camara = self.camara,
                 iluminador = self.iluminador,
+                muestras = self.muestras,
             )
             
             with ProcessPoolExecutor(max_workers=max_trabajadores) as executor:
@@ -98,7 +101,7 @@ class render:
 
 
 #recorrer una sola fila, barriendo las columnas, esto sabe como construir una fila
-def renderizar_fila(ind_fila, ancho, camara, iluminador):
+def renderizar_fila(ind_fila, ancho, camara, iluminador, muestras=1):
     if isinstance(ind_fila, bool) or isinstance(ancho, bool):
         raise TypeError("Valores inválidos para *y* o para el numero de columnas de la fila")
 
@@ -111,6 +114,7 @@ def renderizar_fila(ind_fila, ancho, camara, iluminador):
     if ancho < 1:
         raise ValueError("El ancho debe ser mayor o igual a 1")
     
+    _validar_muestras(muestras)
     _validar_camara(camara)
     _validar_iluminador(iluminador)
 
