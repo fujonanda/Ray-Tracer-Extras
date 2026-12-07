@@ -25,6 +25,14 @@ def _validar_iluminador(ilum):
 lo que hace callable revisa si lo que se obtuvo se puede ejecutar como metodo o funcion, si no existe o no es
 ejecutable, el not callable da True y lanza el error"""
 
+def _validar_muestras(muestras):
+    if isinstance(muestras, bool):
+        raise TypeError("Las muestras deben ser de tipo numerico")
+    if not isinstance(muestras, int):
+        raise TypeError("Las muestras deben ser enteros")
+    if muestras < 1:
+        raise ValueError("La cantidad de muestras debe ser mayor o igual a 1")
+
 
 class render:
     def validar_parametros(self, imag, cam, ilum):
