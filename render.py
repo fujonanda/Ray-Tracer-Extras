@@ -123,8 +123,26 @@ def renderizar_fila(ind_fila, ancho, camara, iluminador, muestras=1):
         rayo_camara = camara.obtener_rayo(x,ind_fila) #genera el rayo del pixel
         color_pixel = iluminador.trazar_rayo(rayo_camara) #calcula el color
         fila.append(color_pixel)
-    return fila  
+    return fila 
 
+    desplazamientos = [(i + 0.5) / muestras - 0.5 for i in range(muestras)]
+    inverso_total = 1.0 / (muestras * muestras)
+
+    for x in range(ancho):
+        color_acum = vectores(0.0, 0.0, 0.0)
+        for desp_y in desplazamientos:
+            for desp_x in desplazamientos:
+                rayo_camara = camara.obtener_rayo(
+                    x,
+                    ind_fila,
+                    offset_x=desp_x,
+                    offset_y=desp_y,
+                )
+                color_muestra = iluminador.trazar_rayo(rayo_camara)
+                color_acum = color_acum.suma_vectores(color_muestra)
+        fila.append(color_acum.producto_escalar(inverso_total))
+
+    return fila 
 """
 if __name__ == "__main__":
     este bloque solo se ejecuta si corremos este archivo directamente, es importante al usar ProcessPoolExecutor, 
