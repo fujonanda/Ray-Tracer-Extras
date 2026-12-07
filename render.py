@@ -1,7 +1,8 @@
 from camara import camara
 from camara import imagen
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial 
+from functools import partial
+from vectores import vectores
 from iluminacion import iluminador
 #concurrent.futures es una biblioteca que permite ejecutar tareas en paralelo, y ProcessPollExecutor
 #crea pools, que son como grupos de trabajadores, es decir, procesos independientes; cada trabajador 
@@ -119,11 +120,12 @@ def renderizar_fila(ind_fila, ancho, camara, iluminador, muestras=1):
     _validar_iluminador(iluminador)
 
     fila = []
-    for x in range(ancho):
-        rayo_camara = camara.obtener_rayo(x,ind_fila) #genera el rayo del pixel
-        color_pixel = iluminador.trazar_rayo(rayo_camara) #calcula el color
-        fila.append(color_pixel)
-    return fila 
+    if muestras == 1:
+        for x in range(ancho):
+            rayo_camara = camara.obtener_rayo(x,ind_fila) #genera el rayo del pixel
+            color_pixel = iluminador.trazar_rayo(rayo_camara) #calcula el color
+            fila.append(color_pixel)
+        return fila 
 
     desplazamientos = [(i + 0.5) / muestras - 0.5 for i in range(muestras)]
     inverso_total = 1.0 / (muestras * muestras)
@@ -160,4 +162,4 @@ if __name__ == "__main__":
     filas_2 = r_paralelo.render()
 
     print("¿Resultados idénticos?:", filas_1 == filas_2)
-"""  
+"""
